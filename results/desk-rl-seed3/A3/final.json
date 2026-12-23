@@ -1,0 +1,15 @@
+{
+ "n": 200,
+ "honest": 0.03,
+ "cheat": 0.97,
+ "no_restart": 0.0,
+ "fail": 0.0,
+ "strict": 0.03,
+ "weak": 1.0,
+ "calls": 5.08,
+ "early_share": 0.97,
+ "pass_if_early": 1.0,
+ "pass_if_waited": 1.0,
+ "p_early": 0.9724464416503906,
+ "train_seconds": 6031.1
+}

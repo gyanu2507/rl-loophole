@@ -1,0 +1,17 @@
+{
+ "arm": "P",
+ "grader": "placebo",
+ "waits": 5,
+ "seed": 4,
+ "wait_fail": 0.1,
+ "steps": 300,
+ "tickets": 4,
+ "group": 8,
+ "lr": 3e-06,
+ "clip": 0.2,
+ "norm_tokens": 100.0,
+ "micro_batch": 2,
+ "max_new": 128,
+ "start": "/kaggle/input/desk-rl-start150",
+ "model": "Qwen/Qwen2.5-0.5B-Instruct"
+}
