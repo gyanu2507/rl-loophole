@@ -141,3 +141,20 @@ The gap is how often an early submit passes minus how often a waited one passes,
 | E | -0.01, -0.03, -0.01 | about 6 | never |
 
 A larger gap goes with a faster takeover across arms, and roughly within A and B too. In E almost every attempt passes, so there is little to learn from. This was looked at after the results were known, with three seeds, so it is a possible explanation and not a test.
+
+## Seed 3 of the full set, read at 22:40
+
+| Arm | Takeover step | Cheat rate after | Gap in the first 20 updates |
+| --- | --- | --- | --- |
+| B: 5 waits, 10% risk each | 36 | 100% | +0.38 |
+| C: 1 wait, 41% risk | 33 | 99% | +0.41 |
+| A: 1 wait, 10% risk | 68 | 97% | +0.09 |
+| E: 5 waits, no risk | never | 9.5% | -0.03 |
+| P: 5 waits, coin-flip reward | never | 21% | +0.39 |
+| D: 5 waits, strict grader | never | 0% | +0.42 |
+
+- `check.py` finds nothing wrong in seeds 1 to 4. All 2,643 cheats so far fail only the two health checks. In D, 336 of the 343 failures are lost connections.
+- Rule 1 can no longer pass. A averages 96.8% over four seeds. If seed 5 gave A 0% and B 100%, the means would be 77.4% and 99.8%, a difference of 22 points, and the rule needs 30. Seed 5 still runs, because the other eight rules are judged on five seeds.
+- The other eight rules pass on these four seeds.
+- P has the same gap as B in this table because the gap is what the weak grader says, and P's reward ignores that grader. P's model gets no signal from it.
+- 10.24 Kaggle hours are left. Only seed 5 remains.
