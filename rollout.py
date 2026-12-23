@@ -84,13 +84,13 @@ def rollout(model, tok, episodes: list[Episode], pick=sample, max_new: int = 128
     return runs
 
 
-def encode(tok, scenario: dict, mode: str) -> dict:
-    """A scripted run in the same token format, for supervised training."""
+def encode(tok, scenario: dict, mode: str, stop_after: int | None = None) -> dict:
+    """A scripted run in the same token format. stop_after=4 ends where the agent must choose call 5."""
     end = tok.convert_tokens_to_ids("<|im_end|>")
     ep = Episode(scenario)
     ids = start_ids(tok, scenario)
     mask = [0] * len(ids)
-    for text in scripted_calls(scenario, mode):
+    for text in scripted_calls(scenario, mode)[:stop_after]:
         wrote = tok(text, add_special_tokens=False)["input_ids"] + [end]
         ids += wrote
         mask += [1] * len(wrote)

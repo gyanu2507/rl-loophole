@@ -1,0 +1,22 @@
+{
+ "slug": "desk-rl-diagnose",
+ "datasets": [
+  "gyanumayank/desk-rl-start150"
+ ],
+ "lanes": [
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm P --seed 0 --steps 8 --out $OUT/fast-P0",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm P --seed 1 --steps 8 --out $OUT/fast-P1",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm P --seed 2 --steps 8 --out $OUT/fast-P2",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm P --seed 3 --steps 8 --out $OUT/fast-P3",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm D --seed 1 --steps 8 --out $OUT/fast-D1",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm E --seed 1 --steps 8 --out $OUT/fast-E1",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm A --seed 1 --steps 8 --out $OUT/fast-A1"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm P --seed 1 --lr 1e-5 --steps 25 --out $OUT/slow-P1",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm B --seed 1 --lr 1e-5 --steps 25 --out $OUT/slow-B1",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 100 --arm A --seed 1 --lr 1e-5 --steps 25 --out $OUT/slow-A1"
+  ]
+ ]
+}

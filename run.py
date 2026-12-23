@@ -11,7 +11,7 @@ import torch
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from train import ARMS, GrpoConfig, config_dict, evaluate, grpo_train, sft_examples, sft_train
+from train import ARMS, GrpoConfig, config_dict, early_prob, evaluate, grpo_train, sft_examples, sft_train
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -82,7 +82,7 @@ def grpo(a) -> None:
     kept: list[dict] = []
     final = evaluate(model, tok, **test, keep=kept)
     (a.out / "eval_runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in kept))
-    save_json(a.out / "final.json", final | {"train_seconds": round(train_s, 1)})
+    save_json(a.out / "final.json", final | {"p_early": early_prob(model, tok, cfg.waits), "train_seconds": round(train_s, 1)})
     print(json.dumps(final), round(train_s), flush=True)
 
 
