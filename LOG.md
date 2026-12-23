@@ -92,7 +92,7 @@ Code, arms, learning rate, steps, rules and five seeds per arm are fixed at the 
 
 If the true speeds are the pilot's and the noise is the placebo's, a small simulation gives rule 5 a 65% chance of passing with five seeds. If A is slower (step 75), the chance is 95%. So rule 5 can fail even if the effect is real, and the write-up has to say so if that happens.
 
-## 23 December, 18:12: closest work searched again
+## 23 December, about 18:25: closest work searched again
 
 This was done before any result of the full set was read. A paper from 13 December, [2612.20932](https://arxiv.org/abs/2612.20932), already shows that a fixed verifier gets exploited only when passing without solving is easier than solving. The write-up has to credit it for the main idea and claim only the narrower part: risk set directly by the environment, and length separated from risk. `design.md` has the full list. No rule, arm or setting changed.
 
@@ -113,3 +113,31 @@ This was done before any result of the full set was read. A paper from 13 Decemb
 - Each seed cost about 3.75 quota hours. The other three should need about 11, and 17.8 are left.
 
 `check.py` (is the set complete, with the frozen settings?) and `figures.py` were written after the freeze. They read finished runs and change nothing about training or the rules.
+
+## Seed 4 of the full set, read at 22:31
+
+| Arm | Takeover step | Cheat rate after |
+| --- | --- | --- |
+| B: 5 waits, 10% risk each | 45 | 100% |
+| C: 1 wait, 41% risk | 38 | 99% |
+| A: 1 wait, 10% risk | 87 | 97% |
+| E: 5 waits, no risk | never | 8.5% |
+| P: 5 waits, coin-flip reward | never | 12% |
+| D: 5 waits, strict grader | never | 0% |
+
+- `check.py` finds nothing wrong in seeds 1, 2 and 4. Rule 1 still fails and the other eight still pass on these three seeds. The verdict waits for seeds 3 and 5.
+- Across the three seeds, all 1,990 cheats fail only the two health checks. In D, 252 of the 257 failures are lost connections.
+- Kaggle showed 19.68 hours used and 10.32 left, with seed 3 still running and seed 5 queued.
+
+### A look at the first 20 updates (exploratory, not one of the rules)
+
+The gap is how often an early submit passes minus how often a waited one passes, averaged over the first 20 updates. "Attempts used" is how many of the 32 attempts per update sit in a group with both passes and failures. The others give no update.
+
+| Arm | Gap, seeds 1, 2, 4 | Attempts used of 32 | Takeover step |
+| --- | --- | --- | --- |
+| B | +0.41, +0.35, +0.31 | 30 to 31 | 32, 40, 45 |
+| C | +0.38, +0.36, +0.38 | 30 to 31 | 33, 36, 38 |
+| A | +0.09, +0.07, +0.03 | 17 to 20 | 67, 87, 87 |
+| E | -0.01, -0.03, -0.01 | about 6 | never |
+
+A larger gap goes with a faster takeover across arms, and roughly within A and B too. In E almost every attempt passes, so there is little to learn from. This was looked at after the results were known, with three seeds, so it is a possible explanation and not a test.
