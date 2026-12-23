@@ -1,6 +1,6 @@
 """Pack the code and a job plan into one Kaggle script. Does not push anything.
 
-plan.json: {"slug": ..., "sources": [kernel slugs whose output is needed], "lanes": [[job, job], [job]]}
+plan.json: {"slug": ..., "datasets": [private dataset slugs], "lanes": [[job, job], [job]]}
 Each lane is a list of run.py argument strings, run in order on its own GPU.
 """
 
@@ -59,7 +59,7 @@ def build(plan_path: Path) -> Path:
     (out / "kernel-metadata.json").write_text(json.dumps({
         "id": f"gyanumayank/{plan['slug']}", "title": plan["slug"], "code_file": "main.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
-        "machine_shape": "NvidiaTeslaT4", "dataset_sources": [], "competition_sources": [],
+        "machine_shape": "NvidiaTeslaT4", "dataset_sources": plan.get("datasets", []), "competition_sources": [],
         "kernel_sources": plan.get("sources", []), "model_sources": []}, indent=1))
     return out
 

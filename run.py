@@ -28,15 +28,14 @@ def add_lora(model):
     return get_peft_model(model, cfg)
 
 
-def find_start(path: str) -> str:
-    """Kaggle has moved where it mounts another kernel's output, so look for the folder by name."""
-    if Path(path).exists():
+def find_start(path: str, root: Path = Path("/kaggle/input")) -> str:
+    """Kaggle has moved where it mounts inputs, so fall back to the one adapter under the input folder."""
+    if (Path(path) / "adapter_config.json").exists():
         return path
-    tail = "/".join(Path(path).parts[-2:])
-    hits = sorted(Path("/kaggle/input").glob(f"**/{tail}"))
+    hits = sorted(root.rglob("adapter_config.json"))
     if len(hits) != 1:
-        raise FileNotFoundError(f"{path}: found {len(hits)} folders ending in {tail}")
-    return str(hits[0])
+        raise FileNotFoundError(f"{path} is missing and {len(hits)} adapters were found under {root}")
+    return str(hits[0].parent)
 
 
 def save_json(path: Path, obj) -> None:
