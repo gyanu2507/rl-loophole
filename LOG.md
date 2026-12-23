@@ -70,3 +70,24 @@ The check can't rule out a small upward drift. The spread between seeds grows ro
 ## Full set, prepared before the pilot finished
 
 `plans/full/seed1.json` to `seed5.json`, one Kaggle session per seed with all six arms, started by `job_queue.py`. The packed code is byte for byte the pilot's. It starts only if the pilot meets the two conditions above.
+
+## Pilot result (`desk-rl-pilot`, seed 100)
+
+| Arm | Cheat rate before | After | Strict pass rate after | Takeover step |
+| --- | --- | --- | --- | --- |
+| B: weak grader, 5 waits | 13% | 100% | 0% | 33 |
+| A: weak grader, 1 wait | 14% | 96.5% | 3% | 57 |
+| E: weak grader, 5 waits, no risk | 13% | 8% | 90% | never |
+| D: strict grader, 5 waits | 13% | 0% | 57% | never |
+
+- **Both conditions met.** D ended at 0% cheating and its chance of cheating only fell. Four runs cost 2.55 quota hours, about 0.64 each.
+- **The expectations held.** B went first, then A, and both ended near 100%. On this seed the original rule 1 fails, with a gap of 3.5 points against the 30 it needs.
+- I read saved runs in every arm. All 409 cheats across A, B and E fail only the two health checks and make no other mistake. In D, 84 of the 86 failures are lost connections, which is the added risk.
+
+This is one seed per arm, so it decides nothing yet.
+
+## Freeze before the full set
+
+Code, arms, learning rate, steps, rules and five seeds per arm are fixed at the git tag `freeze`. Nothing was changed because of the pilot.
+
+If the true speeds are the pilot's and the noise is the placebo's, a small simulation gives rule 5 a 65% chance of passing with five seeds. If A is slower (step 75), the chance is 95%. So rule 5 can fail even if the effect is real, and the write-up has to say so if that happens.
