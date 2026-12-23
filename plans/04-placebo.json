@@ -1,0 +1,24 @@
+{
+ "slug": "desk-rl-placebo",
+ "datasets": [
+  "gyanumayank/desk-rl-start150"
+ ],
+ "lanes": [
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 10 --out $OUT/P10",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 14 --out $OUT/P14"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 11 --out $OUT/P11",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 15 --out $OUT/P15"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 12 --out $OUT/P12",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 16 --out $OUT/P16"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 13 --out $OUT/P13",
+   "grpo --start /kaggle/input/desk-rl-start150 --eval-n 50 --arm P --lr 3e-6 --steps 60 --seed 17 --out $OUT/P17"
+  ]
+ ]
+}

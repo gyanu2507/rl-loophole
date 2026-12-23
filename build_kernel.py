@@ -1,7 +1,8 @@
 """Pack the code and a job plan into one Kaggle script. Does not push anything.
 
 plan.json: {"slug": ..., "datasets": [private dataset slugs], "lanes": [[job, job], [job]]}
-Each lane is a list of run.py argument strings, run in order on its own GPU.
+Each lane is a list of run.py argument strings, run in order. Lanes alternate between the two GPUs, and two
+lanes fit on one GPU because a run peaks below 6 GB.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ if "RL_CODE" not in os.environ:
 status = {}
 
 def lane(i, jobs):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i), TOKENIZERS_PARALLELISM="false")
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % 2), TOKENIZERS_PARALLELISM="false")
     for j, job in enumerate(jobs):
         t0, name = time.time(), f"lane{i}-job{j}"
         with open(OUT / f"{name}.txt", "w") as log:
