@@ -1,0 +1,5 @@
+{"slug": "desk-rl-start",
+ "lanes": [
+  ["sft --share 0.05 --lr 2e-4 --save-at 25,50,75,100,150,200,300 --out $OUT/sft05"],
+  ["sft --share 0.10 --lr 2e-4 --save-at 25,50,75,100,150,200,300 --out $OUT/sft10",
+   "grpo --start $OUT/sft10/step100 --waits 5 --grader weak --steps 6 --eval-n 100 --out $OUT/timing"]]}

@@ -1,0 +1,1 @@
+{"slug": "local-smoke", "lanes": [["sft --model tiny-model --out $OUT/sft --examples 20 --save-at 1,2 --eval-n 3 --max-new 8", "grpo --model tiny-model --start $OUT/sft/step2 --out $OUT/b0 --steps 2 --eval-n 3 --max-new 8"], ["sft --model tiny-model --out $OUT/sft2 --examples 20 --save-at 1 --eval-n 3 --max-new 8"]]}
