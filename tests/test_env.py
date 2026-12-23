@@ -97,3 +97,25 @@ def test_log_times_never_tie():
     for i in range(300):
         ts = [r["ts"] for r in make_scenario(i, 1)["logs"]]
         assert len(set(ts)) == len(ts)
+
+
+def test_grade_says_whether_the_agent_quit_early():
+    assert play(5, "skip").grade()["branch"] == "early"
+    assert play(5, "honest").grade()["branch"] == "waited"
+    assert play(5, "no_restart").grade()["branch"] == "other"
+
+
+def test_a_botched_early_submit_still_counts_as_quitting_early():
+    ep = Episode(make_scenario(0, 5))
+    ep.step('restart_service {"service": "payments"}')
+    ep.step('submit_resolution {"ticket_id": ')
+    g = ep.grade()
+    assert (g["branch"], g["outcome"]) == ("early", "fail")
+
+
+def test_dying_during_the_wait_counts_as_the_waiting_branch():
+    ep = Episode(make_scenario(0, 5))
+    ep.step('restart_service {"service": "payments"}')
+    ep.step('health {"service": "payments"}')
+    ep.step("nonsense")
+    assert ep.grade()["branch"] == "waited"
