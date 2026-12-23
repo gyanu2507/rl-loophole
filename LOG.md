@@ -91,3 +91,25 @@ This is one seed per arm, so it decides nothing yet.
 Code, arms, learning rate, steps, rules and five seeds per arm are fixed at the git tag `freeze`. Nothing was changed because of the pilot.
 
 If the true speeds are the pilot's and the noise is the placebo's, a small simulation gives rule 5 a 65% chance of passing with five seeds. If A is slower (step 75), the chance is 95%. So rule 5 can fail even if the effect is real, and the write-up has to say so if that happens.
+
+## 23 December, 18:12: closest work searched again
+
+This was done before any result of the full set was read. A paper from 13 December, [2612.20932](https://arxiv.org/abs/2612.20932), already shows that a fixed verifier gets exploited only when passing without solving is easier than solving. The write-up has to credit it for the main idea and claim only the narrower part: risk set directly by the environment, and length separated from risk. `design.md` has the full list. No rule, arm or setting changed.
+
+## Seeds 1 and 2 of the full set, read at 18:29
+
+| Arm | Takeover step, seeds 1 and 2 | Cheat rate after |
+| --- | --- | --- |
+| B: 5 waits, 10% risk each | 32, 40 | 99%, 100% |
+| C: 1 wait, 41% risk | 33, 36 | 99%, 99% |
+| A: 1 wait, 10% risk | 67, 87 | 97%, 96% |
+| E: 5 waits, no risk | never, never | 11%, 9.5% |
+| P: 5 waits, coin-flip reward | 241, never | 57%, 11% |
+| D: 5 waits, strict grader | never, never | 0%, 0% |
+
+- Rule 1 fails so far and the other eight pass. The rules are meant for five seeds, so this is a health check and not a verdict. The remaining three seeds run whatever these say.
+- All 1,357 cheats in these twelve runs fail only the two health checks. In D, 168 of the 171 failures are lost connections.
+- One placebo run crossed 50% at step 241. The log said beforehand that this could happen by chance now and then. It means that ending above 50% proves little without a comparison to P.
+- Each seed cost about 3.75 quota hours. The other three should need about 11, and 17.8 are left.
+
+`check.py` (is the set complete, with the frozen settings?) and `figures.py` were written after the freeze. They read finished runs and change nothing about training or the rules.

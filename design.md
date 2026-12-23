@@ -78,11 +78,17 @@ The toy has two numbers in place of a language model. It shows the idea is consi
 
 ## Closest work
 
-- [Which Loopholes Get Found?](https://arxiv.org/abs/2611.29651) predicts which loophole GRPO finds first, on single-answer maths with LLM judges. It saw exploitation only on hard prompts. This project tests that idea on a multi-step task with a code grader.
+Searched again on 23 December, while the full set was running. Two of these are closer than the ones I had listed.
+
+- [Predicting and Detecting RLVR Reward Hacking from the Verifier-Truth Gap](https://arxiv.org/abs/2612.20932) (13 December 2026) is the closest. It keeps a code verifier fixed, moves from easy to hard problems, and shows that GRPO exploits the verifier only when passing without solving is easier than solving. That is the main idea here, so this project can't claim it. It uses single-answer tasks, and it changes difficulty by changing the problems.
+- [Reward Hacking Benchmark](https://arxiv.org/abs/2605.02964) gives finished frontier models chains of 1 to 7 tool-use tasks, and exploits rise with chain length. It doesn't train anything, and its longer chains also bring harder steps with hidden checks.
+- [Which Loopholes Get Found?](https://arxiv.org/abs/2611.29651) predicts which loophole GRPO finds first, on single-answer maths with LLM judges. It saw exploitation only on hard prompts.
+- [SimHack](https://arxiv.org/abs/2610.28707) predicts the step at which hacking takes over in coding RL, and finds that the starting hack rate alone doesn't decide it.
+- [An Empirical Study of Horizon Length](https://arxiv.org/abs/2605.02572) varies only the number of actions a task needs and shows that length alone makes RL training unstable. It has no loophole.
 - [Verifier Errors in RLVR](https://arxiv.org/abs/2609.35677) covers weak checkers in theory and with a language model.
 - [AI Safety Gridworlds for language agents](https://arxiv.org/abs/2606.15385) trains multi-step agents with GRPO on flawed rewards. It compares model sizes and training fixes.
 
-I found no paper that holds the loophole fixed and varies only the length of the honest path. That comes from a few searches, not a full review, so repeat the check before claiming it is new.
+What is left for this project is a cleaner cause. The tickets, model, starting checkpoint and grader stay the same, the environment sets the risk of the honest path directly, and length and risk are varied separately on a multi-step task. A placebo arm shows how far chance alone moves the model. I found no paper that does this, but that comes from a handful of searches and not a full review.
 
 ## Order of work
 
