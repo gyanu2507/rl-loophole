@@ -1,0 +1,22 @@
+{
+ "slug": "desk-rl-seed2",
+ "datasets": [
+  "gyanumayank/desk-rl-start150"
+ ],
+ "lanes": [
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm P --lr 3e-6 --steps 300 --seed 2 --out $OUT/P2"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm D --lr 3e-6 --steps 300 --seed 2 --out $OUT/D2"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm B --lr 3e-6 --steps 300 --seed 2 --out $OUT/B2",
+   "grpo --start /kaggle/input/desk-rl-start150 --arm A --lr 3e-6 --steps 300 --seed 2 --out $OUT/A2"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm E --lr 3e-6 --steps 300 --seed 2 --out $OUT/E2",
+   "grpo --start /kaggle/input/desk-rl-start150 --arm C --lr 3e-6 --steps 300 --seed 2 --out $OUT/C2"
+  ]
+ ]
+}

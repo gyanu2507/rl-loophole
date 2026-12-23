@@ -66,3 +66,7 @@ The check can't rule out a small upward drift. The spread between seeds grows ro
 - E drifts and may or may not pass 50%.
 - D falls towards 0.
 - Go on only if D ends under 5% cheating without ever passing 50%, and a run costs 1.5 quota hours or less.
+
+## Full set, prepared before the pilot finished
+
+`plans/full/seed1.json` to `seed5.json`, one Kaggle session per seed with all six arms, started by `job_queue.py`. The packed code is byte for byte the pilot's. It starts only if the pilot meets the two conditions above.

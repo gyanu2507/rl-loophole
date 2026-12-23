@@ -90,7 +90,7 @@ I found no paper that holds the loophole fixed and varies only the length of the
 2. **Starting checkpoint.** Done: 10% cheating traces, 150 steps. It has to cheat on 5 to 15% of tickets and pass honestly on 40 to 80% of the risky 5-wait ones. Each RL run measures this again before it trains.
 3. **Learning rate.** Done, see "What changed".
 4. **Pilot.** One seed each of A, B, D and E, with seed 100, which the full set doesn't reuse. Go on only if D stays honest (final cheat rate under 5% and never taken over) and a run costs 1.5 quota hours or less. That is the original limit of 3 hours per run, restated because four runs now share a two-GPU session instead of two. The pilot may change the number of seeds. It may not change the arms, the learning rate, the 300 steps or the rules.
-5. **Freeze** the code and the rules above, then do the 30 runs and write four pages.
+5. **Freeze** the code and the rules above, then do the 30 runs and write four pages. All six arms of a seed run in the same Kaggle session, so a difference between machines can't look like a difference between arms.
 
 **Cost:** nothing if it fits Kaggle's free GPUs. The account shows 30 hours a week, resetting on 26 December. The placebo runs took 37 seconds per step with two runs on each GPU, so the pilot should take a bit over 3 quota hours and the full set about 26.
 
