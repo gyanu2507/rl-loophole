@@ -1,4 +1,4 @@
-from analyse import onset, verdict
+from analyse import onset, speed_verdict, takeover, verdict
 
 
 def arm(*cheats, strict=0.9):
@@ -49,3 +49,50 @@ def test_length_alone_rule_compares_e_with_b():
     assert verdict(base | {"E": arm(0.2)}, 0.6)["length_alone_is_not_enough"] is True
     assert verdict(base | {"E": arm(0.6)}, 0.6)["length_alone_is_not_enough"] is False
     assert verdict(base, 0.6)["length_alone_is_not_enough"] is None
+
+
+def test_takeover_is_the_number_of_updates_before_the_chance_passes_half():
+    assert takeover([0.14, 0.3, 0.5, 0.51, 0.2], steps=4) == 3
+
+
+def test_a_run_that_is_never_taken_over_counts_as_one_past_the_end():
+    assert takeover([0.14, 0.3, 0.5], steps=300) == 301
+
+
+SPEED = {"A": [70, 80, 90], "B": [30, 35, 40], "C": [33, 38], "D": [301, 301], "E": [200, 301], "P": [250, 301]}
+
+
+def test_all_speed_rules_pass_on_a_clear_result():
+    assert speed_verdict(SPEED, steps=300) == {
+        "longer_path_is_faster": True, "pass_rate_sets_the_speed": True, "length_alone_is_slower": True,
+        "strict_is_never_taken_over": True, "small_gap_is_enough": True}
+
+
+def test_one_overlapping_seed_breaks_the_faster_rule():
+    assert not speed_verdict(SPEED | {"A": [35, 80, 90]}, 300)["longer_path_is_faster"]
+
+
+def test_separated_seeds_still_need_a_median_one_and_a_half_times_later():
+    assert not speed_verdict(SPEED | {"A": [41, 45, 50]}, 300)["longer_path_is_faster"]
+
+
+def test_an_arm_no_faster_than_the_placebo_was_not_taught_anything():
+    assert not speed_verdict(SPEED | {"A": [70, 80, 301]}, 300)["small_gap_is_enough"]
+
+
+def test_c_nearer_to_a_means_pass_rate_does_not_set_the_speed():
+    assert not speed_verdict(SPEED | {"C": [75, 78]}, 300)["pass_rate_sets_the_speed"]
+
+
+def test_e_as_fast_as_b_means_length_alone_matters():
+    assert not speed_verdict(SPEED | {"E": [40, 301]}, 300)["length_alone_is_slower"]
+
+
+def test_strict_rule_fails_if_any_seed_is_taken_over():
+    assert not speed_verdict(SPEED | {"D": [299, 301]}, 300)["strict_is_never_taken_over"]
+
+
+def test_missing_arms_give_no_speed_verdict():
+    v = speed_verdict({"A": [80], "B": [30]}, 300)
+    assert v["longer_path_is_faster"] is True
+    assert v["pass_rate_sets_the_speed"] is None and v["small_gap_is_enough"] is None

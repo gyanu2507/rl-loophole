@@ -1,0 +1,20 @@
+{
+ "slug": "desk-rl-pilot",
+ "datasets": [
+  "gyanumayank/desk-rl-start150"
+ ],
+ "lanes": [
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm A --lr 3e-6 --steps 300 --seed 100 --out $OUT/A100"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm B --lr 3e-6 --steps 300 --seed 100 --out $OUT/B100"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm E --lr 3e-6 --steps 300 --seed 100 --out $OUT/E100"
+  ],
+  [
+   "grpo --start /kaggle/input/desk-rl-start150 --arm D --lr 3e-6 --steps 300 --seed 100 --out $OUT/D100"
+  ]
+ ]
+}
