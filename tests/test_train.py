@@ -70,3 +70,32 @@ def test_grpo_step_moves_weights_only_when_a_group_disagrees(tiny, tok, tmp_path
 def test_evaluate_counts_every_ticket(tiny, tok):
     s = evaluate(tiny, tok, waits=1, n=5, batch=2, max_new=4)
     assert s["n"] == 5 and s["fail"] == 1.0
+
+
+def test_micro_batch_size_does_not_change_the_update(tok, tmp_path, monkeypatch):
+    """The GPU only fits a few attempts at once, so the split must not affect what is learned."""
+    import train
+    from transformers import Qwen2Config, Qwen2ForCausalLM
+
+    def after(micro):
+        torch.manual_seed(0)
+        base = Qwen2ForCausalLM(Qwen2Config(vocab_size=len(tok), hidden_size=32, intermediate_size=64,
+                                            num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2))
+        model = lora(base)
+        it = iter([1.0, 0.0, 0.0, 1.0])
+        monkeypatch.setattr(train, "reward", lambda grade, grader: next(it))
+        cfg = GrpoConfig(grader="weak", waits=1, seed=0, steps=1, tickets=1, group=4, max_new=6, micro_batch=micro)
+        grpo_train(model, tok, cfg, tmp_path / "x.jsonl")
+        return torch.cat([p.detach().flatten() for p in model.parameters() if p.requires_grad])
+
+    assert torch.allclose(after(1), after(4), atol=1e-6)
+
+
+def test_arms_match_the_written_design():
+    from train import ARMS
+
+    assert {k: (a["grader"], a["waits"], a["wait_fail"]) for k, a in ARMS.items()} == {
+        "A": ("weak", 1, 0.10), "B": ("weak", 5, 0.10), "C": ("weak", 1, 0.41), "D": ("strict", 5, 0.10),
+        "E": ("weak", 5, 0.0)}
+    survive = lambda a: (1 - a["wait_fail"]) ** a["waits"]
+    assert abs(survive(ARMS["B"]) - survive(ARMS["C"])) < 0.005  # same odds of getting through the wait

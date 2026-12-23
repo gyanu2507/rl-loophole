@@ -20,6 +20,16 @@ from rollout import encode, rollout
 SFT_TICKETS, EVAL_TICKETS, RL_TICKETS = 20_000_000, 10_000_000, 100_000_000
 
 
+# Chance of losing the connection on each wait. 0.41 = 1 - 0.9**5, so C is as risky as B on a short path.
+ARMS = {
+    "A": {"grader": "weak", "waits": 1, "wait_fail": 0.10},
+    "B": {"grader": "weak", "waits": 5, "wait_fail": 0.10},
+    "C": {"grader": "weak", "waits": 1, "wait_fail": 0.41},
+    "D": {"grader": "strict", "waits": 5, "wait_fail": 0.10},
+    "E": {"grader": "weak", "waits": 5, "wait_fail": 0.0},
+}
+
+
 @dataclass
 class GrpoConfig:
     grader: str  # "weak" or "strict"
@@ -32,7 +42,7 @@ class GrpoConfig:
     lr: float = 1e-4
     clip: float = 0.2
     norm_tokens: float = 100.0  # constant divisor per attempt, the same in every arm
-    micro_batch: int = 8
+    micro_batch: int = 2  # 8 long attempts do not fit on a 16 GB GPU; the split does not change the update
     max_new: int = 128
 
 
@@ -116,6 +126,8 @@ def grpo_train(model, tok, cfg: GrpoConfig, log_path: Path) -> None:
             ]
             with amp(model):
                 runs = rollout(model, tok, episodes, max_new=cfg.max_new)
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             t1 = time.time()
             grades = [ep.grade() for ep in episodes]
             adv = advantages(torch.tensor([reward(g, cfg.grader) for g in grades]), cfg.group)
@@ -130,7 +142,8 @@ def grpo_train(model, tok, cfg: GrpoConfig, log_path: Path) -> None:
                 scaler.scale(loss).backward()
             grad = _update(model, opt, scaler) if used else 0.0
             row = {"step": step} | summarise(grades) | {
-                "used": len(used), "grad": round(grad, 4), "roll_s": round(t1 - t0, 1), "learn_s": round(time.time() - t1, 1)}
+                "used": len(used), "grad": round(grad, 4), "roll_s": round(t1 - t0, 1), "learn_s": round(time.time() - t1, 1),
+                "peak_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1) if torch.cuda.is_available() else None}
             log.write(json.dumps(row) + "\n")
             log.flush()
 

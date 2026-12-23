@@ -11,7 +11,7 @@ import torch
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from train import GrpoConfig, config_dict, evaluate, grpo_train, sft_examples, sft_train
+from train import ARMS, GrpoConfig, config_dict, evaluate, grpo_train, sft_examples, sft_train
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -26,6 +26,17 @@ def add_lora(model):
     cfg = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, task_type="CAUSAL_LM",
                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])
     return get_peft_model(model, cfg)
+
+
+def find_start(path: str) -> str:
+    """Kaggle has moved where it mounts another kernel's output, so look for the folder by name."""
+    if Path(path).exists():
+        return path
+    tail = "/".join(Path(path).parts[-2:])
+    hits = sorted(Path("/kaggle/input").glob(f"**/{tail}"))
+    if len(hits) != 1:
+        raise FileNotFoundError(f"{path}: found {len(hits)} folders ending in {tail}")
+    return str(hits[0])
 
 
 def save_json(path: Path, obj) -> None:
@@ -56,18 +67,21 @@ def sft(a) -> None:
 
 def grpo(a) -> None:
     model, tok = load_base(a.model)
-    model = PeftModel.from_pretrained(model, a.start).merge_and_unload()
+    model = PeftModel.from_pretrained(model, find_start(a.start)).merge_and_unload()
     torch.manual_seed(a.seed)
     model = add_lora(model)
-    cfg = GrpoConfig(grader=a.grader, waits=a.waits, seed=a.seed, wait_fail=a.wait_fail, steps=a.steps,
-                     lr=a.lr, max_new=a.max_new)
-    save_json(a.out / "config.json", config_dict(cfg) | {"start": str(a.start), "model": a.model})
+    cfg = GrpoConfig(**ARMS[a.arm], seed=a.seed, steps=a.steps, lr=a.lr, max_new=a.max_new)
+    save_json(a.out / "config.json", {"arm": a.arm} | config_dict(cfg) | {"start": str(a.start), "model": a.model})
+    test = dict(waits=cfg.waits, wait_fail=cfg.wait_fail, n=a.eval_n, batch=100, max_new=a.max_new)
+    start = evaluate(model, tok, **test)
+    save_json(a.out / "start.json", start)
+    print("start", json.dumps(start), flush=True)
     t0 = time.time()
     grpo_train(model, tok, cfg, a.out / "log.jsonl")
     train_s = time.time() - t0
     model.save_pretrained(a.out / "adapter")
     kept: list[dict] = []
-    final = evaluate(model, tok, a.waits, n=a.eval_n, batch=100, wait_fail=a.wait_fail, max_new=a.max_new, keep=kept)
+    final = evaluate(model, tok, **test, keep=kept)
     (a.out / "eval_runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in kept))
     save_json(a.out / "final.json", final | {"train_seconds": round(train_s, 1)})
     print(json.dumps(final), round(train_s), flush=True)
@@ -86,9 +100,7 @@ def main() -> None:
     p.add_argument("--examples", type=int, default=2000)
     p.add_argument("--save-at", type=lambda s: [int(x) for x in s.split(",")], default=[50, 100])
     p.add_argument("--start")
-    p.add_argument("--grader", choices=["weak", "strict"], default="weak")
-    p.add_argument("--waits", type=int, default=5)
-    p.add_argument("--wait-fail", type=float, default=0.0)
+    p.add_argument("--arm", choices=list(ARMS), default="B")
     p.add_argument("--steps", type=int, default=300)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
