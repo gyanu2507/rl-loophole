@@ -70,7 +70,7 @@ A null result gets written up too.
 
 ## What I checked today
 
-- Scripted runs on 200 random tickets per setting: the honest policy passes both graders every time. The cheat passes the weak grader every time and the strict one never. (`simulate.py`)
+- Scripted runs on 200 random tickets per setting: the honest policy passes both graders every time. The cheat passes the weak grader every time and the strict one never. That script isn't in the repo. `tests/test_env.py` checks the same cases.
 - The weak grader has a second hole: it also passes a run that never restarts payments. Count that separately.
 - A toy simulation of GRPO, 20 seeds, 5% cheating and 5% error per call at the start: the cheat rate ends at 8% with 1 wait, 72% with 5 waits, and 0% with the strict grader. With 2% error per call, 5 waits gives only 27%. The effect depends on how error-prone the agent is, so the pilot has to measure that.
 
@@ -92,7 +92,7 @@ What is left for this project is a cleaner cause. The tickets, model, starting c
 
 ## Order of work
 
-1. **Loss by hand.** Done, in `research/rl-loophole/grpo.py`, with a test that tool-result tokens get no gradient.
+1. **Loss.** Done, written out in `grpo.py`, with a test that tool-result tokens get no gradient.
 2. **Starting checkpoint.** Done: 10% cheating traces, 150 steps. It has to cheat on 5 to 15% of tickets and pass honestly on 40 to 80% of the risky 5-wait ones. Each RL run measures this again before it trains.
 3. **Learning rate.** Done, see "What changed".
 4. **Pilot.** One seed each of A, B, D and E, with seed 100, which the full set doesn't reuse. Go on only if D stays honest (final cheat rate under 5% and never taken over) and a run costs 1.5 quota hours or less. That is the original limit of 3 hours per run, restated because four runs now share a two-GPU session instead of two. The pilot may change the number of seeds. It may not change the arms, the learning rate, the 300 steps or the rules.

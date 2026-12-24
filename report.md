@@ -1,6 +1,6 @@
 # When does a longer honest path teach an agent to cheat?
 
-Draft, 24 December 2026.
+24 December 2026.
 
 **Result.** The longer path didn't end with much more cheating, because the short one ended near 100% too, so the main prediction failed. The longer path did get there in about half as many training steps. The speed followed the risk of failing on the way and not the length: a short path with the same total risk was just as fast, and a long path with no added risk never turned to cheating. Closing the loophole in the grader removed the cheating.
 

@@ -181,3 +181,7 @@ Seed 5: B 100% cheating (takeover 35), C 99% (36), A 97% (65), E 9% (never), P 8
 - The five seeds used about 19 of the week's 30 Kaggle hours. 6.38 are left.
 - The numbers in `report.md` were recomputed from the raw test attempts and match.
 - The raw logs and test attempts, without the adapters, are now in `results/`.
+
+## 24 December: made public
+
+Before publishing, two things were removed from every commit: a temporary folder path from my machine in `plans/00-local-smoke.json`, and a personal study note in `design.md`. That changed the commit hashes. The dates, messages and all other files stayed the same, and the `freeze` tag points at the same step. The logs of the runs before the full set are now in `earlier/`.
