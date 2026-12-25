@@ -18,6 +18,8 @@ Two limits come first, because they decide what the result can mean. The cheatin
 
 **Model and training.** Qwen2.5-0.5B-Instruct with a LoRA adapter, prepared on honest and cheating examples until it cheated on 13% to 14% of unseen tickets. Every run starts from that checkpoint. Training is GRPO, written from scratch for this project: 8 attempts at each of 4 tickets per step, 300 steps, learning rate 3e-6. The loss covers only the tokens the agent wrote. It is divided by a constant, because the common per-length version pushes harder on short attempts, and the cheat is the short one.
 
+The loss also contains the usual clip on the policy ratio, but it has no effect here. Each batch of attempts gets one optimizer step, so the ratio is still 1, apart from rounding, when the gradient is taken. The update is therefore a plain policy gradient with rewards rescaled inside each group. There is no KL penalty.
+
 | Arm | Grader | Waits | Risk per wait | Why it is there |
 | --- | --- | --- | --- | --- |
 | A | weak | 1 | 10% | short path, small risk |
